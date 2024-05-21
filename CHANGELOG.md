@@ -5,3 +5,6 @@
 
 ## 2024-01-09
 - Note benchmark harness limitations
+
+## 2024-05-21
+- Record footprint inflation tuning decisions
