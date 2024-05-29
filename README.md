@@ -1,8 +1,8 @@
 # Trailbot
 
-A point robot can take the shortcut through the first wall. What happens when its chassis is three cells wide?
+In [hangar.txt](hangar.txt) the first wall has a one-cell opening. A point robot slips through in 54 moves. A 3 × 3 robot needs to go around the bottom and takes 68.
 
-![Route around obstacles with a moving square footprint and shaded clearance cells](route.svg)
+[Open the route replay](route.svg) or build both paths below. The orange outline shows the full area occupied by the robot at each step.
 
 ## Run both robots
 
