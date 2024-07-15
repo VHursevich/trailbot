@@ -6,3 +6,12 @@ tests: tests.cpp planner.hpp
 .PHONY: test
 test: tests
 	./tests
+
+dispatch: fleet/export.cpp fleet/world.hpp fleet/plan.hpp fleet/reservations.hpp
+	$(CXX) $(CXXFLAGS) fleet/export.cpp -o $@
+
+.PHONY: fleet-check
+fleet-check: dispatch
+	python3 fleet/verify.py
+
+test: fleet-check
