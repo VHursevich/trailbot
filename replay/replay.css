@@ -1,0 +1,50 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #23322c;
+  background: #f7f6f2;
+  --line: #c9cac4;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+main { width: min(94%, 1180px); margin: 5vh auto }
+header, .controls, dl div, .robot div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header { padding-bottom: 20px; flex-wrap: wrap }
+h1 { font: 500 clamp(31px,4vw,48px)/1.1 Georgia,serif; letter-spacing: -.04em }
+h2 { font: 600 18px system-ui; margin-bottom: 18px }
+button, select { font: inherit; border: 1px solid #adb4ae; background: white; padding: 7px 12px; cursor: pointer }
+select { margin-left: 6px }
+#toggle { background: #23322c; color: white; min-width: 90px }
+button:disabled { opacity: .46; cursor: default }
+.workspace { display: grid; grid-template-columns: minmax(0,1fr) 248px; gap: 26px; border-block: 1px solid var(--line); padding-block: 26px }
+.paper { border: 1px solid var(--line); background: white; padding: 12px }
+canvas { width: 100%; aspect-ratio: 5/3; display: block }
+input { accent-color: #284234; max-width: 100% }
+.controls { margin-top: 16px }
+#seek { flex: 1; min-width: 50px }
+output, dd, .robot { font: 14px/1.4 ui-monospace, monospace }
+output { white-space: nowrap; text-align: right }
+dl { margin-block: 18px; border-block: 1px solid var(--line); padding-block: 10px }
+dl div { padding: 3px 0 }
+dd { margin: 0 }
+.robot { margin-bottom: 16px }
+.strip { height: 8px; position: relative; margin-top: 6px; background: #e6e5df }
+.strip i { height: 100%; display: block }
+.strip b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #0e120d }
+aside { min-width: 0 }
+aside p { font-size: 14px; color: #59665f; margin: 10px 0 16px }
+#upload { display: block; margin-top: 6px }
+#error { color: #a82716; margin-bottom: 0 }
+#caption { margin-top: 20px; max-width: 74ch; font: 18px/1.55 Georgia, serif }
+@media (max-width: 840px) {
+  main { margin: 20px auto }
+  .workspace { grid-template-columns: minmax(0,1fr); padding-block: 16px }
+  .controls { gap: 6px; flex-wrap: wrap }
+  #seek { order: 4; flex-basis: 100%; margin-top: 12px }
+  .paper { padding: 3px }
+}
