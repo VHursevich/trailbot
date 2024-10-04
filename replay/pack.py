@@ -16,7 +16,7 @@ def main():
         )
         plans[file.stem] = json.loads(output)
     content = "const plans = " + json.dumps(plans, indent=2) + ";\n"
-    path = ROOT / "replay" / "plans.js"
+    path = ROOT / "docs" / "plans.js"
     if "--check" in sys.argv:
         if path.read_text() != content:
             raise SystemExit("run make replay-data to update the fixtures")

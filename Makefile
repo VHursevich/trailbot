@@ -21,6 +21,6 @@ replay-data: dispatch
 	python3 replay/pack.py
 check-replay: dispatch
 	python3 replay/pack.py --check
-	node --check replay/replay.js
+	node --check docs/replay.js
 
 test: check-replay

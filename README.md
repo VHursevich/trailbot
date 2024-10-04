@@ -3,7 +3,7 @@
 Two robots reach the same intersection on tick 3. Which one should wait?
 In [the crossing](scenarios/crossroads.txt), either robot can yield. In [the narrow corridor](scenarios/chokepoint.txt), choosing A first strands B behind a parked robot.
 
-Download or clone this repository and open [replay/index.html](replay/index.html) locally in a modern browser. Pick **Blocked goal** and step through ticks 2–4. A reaches its parking spot, backs up to let B pass, then parks for good. All three examples work offline.
+[Open the dispatch replay](https://vhursevich.github.io/trailbot/) or download this repository and open [docs/index.html](docs/index.html) locally in a modern browser. Pick **Blocked goal** and step through ticks 2–4. A reaches its parking spot, backs up to let B pass, then parks for good. All three examples work offline.
 
 ![Depot replay at tick 16. C follows A while B heads toward the lower exit.](replay/depot.png)
 
