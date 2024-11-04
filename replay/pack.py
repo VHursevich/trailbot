@@ -1,21 +1,48 @@
 """Bundle deterministic C++ outputs for an offline browser, without fetch()."""
 
-from pathlib import Path
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def solve(file, horizon, *mode, allowed=("scheduled", "optimal")):
+    run = subprocess.run(
+        [ROOT / "dispatch", str(horizon), *mode],
+        input=file.read_bytes(),
+        capture_output=True,
+        check=False,
+    )
+    if run.returncode not in (0, 1, 3) or not run.stdout:
+        raise SystemExit(f"{file.name} failed: {run.stderr.decode()}")
+    report = json.loads(run.stdout)
+    if report["status"] not in allowed:
+        raise SystemExit(f"unexpected {report['status']} in {file.name}")
+    return report
+
+
 def main():
-    plans = {}
-    for file in sorted((ROOT / "scenarios").glob("*.txt")):
-        output = subprocess.check_output(
-            [ROOT / "dispatch", "64"], input=file.read_bytes()
+    directory = ROOT / "scenarios"
+    plans, exact = {}, {}
+    for file in sorted(directory.glob("*.txt")):
+        plans[file.stem] = solve(
+            file, 64, "--priorities", allowed=("scheduled", "priority_exhausted")
         )
-        plans[file.stem] = json.loads(output)
-    content = "const plans = " + json.dumps(plans, indent=2) + ";\n"
+        exact[file.stem] = solve(file, 64, "--cbs", allowed=("optimal",))
+    limits = {
+        "time": solve(
+            directory / "pocket.txt", 4, "--cbs", allowed=("horizon_exhausted",)
+        ),
+        "nodes": solve(
+            directory / "pocket.txt", 12, "--cbs", "1", allowed=("node_limit",)
+        ),
+    }
+    content = "".join(
+        f"const {name} = {json.dumps(value, indent=2)};\n"
+        for name, value in (("plans", plans), ("exact", exact), ("limits", limits))
+    )
     path = ROOT / "docs" / "plans.js"
     if "--check" in sys.argv:
         if path.read_text() != content:
