@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why waiting saves four ticks · Trailbot</title>
+    <link href="replay.css" rel="stylesheet" />
+    <link href="notes.css" rel="stylesheet" />
+    <script defer src="plans.js"></script>
+    <script defer src="results.js"></script>
+    <script defer src="notes.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>Trailbot &nbsp;/&nbsp; Search notes</span>
+        <nav>
+          <a href="index.html">Replay</a> &nbsp;
+          <a href="https://github.com/VHursevich/trailbot">Source</a>
+        </nav>
+      </header>
+      <article>
+        <h1>Why waiting saves four ticks</h1>
+        <p>
+          Two robots need to pass in a one-cell aisle. A pocket above the center gives one of
+          them a place to step aside. They start equally far from the entrance. That symmetry
+          is the problem.
+        </p>
+        <figure>
+          <pre>
+##.##
+Ba.bA
+.###.
+.....</pre
+          >
+          <figcaption>
+            Lowercase letters mark starts and uppercase letters mark parking spots. A hash is a
+            wall. <a href="index.html#passing">Watch both plans on one clock.</a>
+          </figcaption>
+        </figure>
+
+        <h2>Give A the first choice</h2>
+        <p>
+          A reaches the center at tick 1 and parks at tick 3. B cannot enter the center at tick
+          1, and waiting in place until tick 2 would put it in A’s path. The only exit is down
+          the bypass. The same thing happens with the roles reversed.
+        </p>
+        <p>
+          Priority planning tries both orders. Each chooses a shortest route for the first
+          robot, then freezes that route. This rules out the useful option of asking that robot
+          to wait.
+        </p>
+
+        <h2>Let the conflict decide</h2>
+        <p>
+          Conflict-based search (CBS) first plans each robot independently. The shortest paths
+          meet in the center at tick 1. Every valid solution must keep A out of that cell then,
+          or keep B out, or both. The solver creates those two branches and replans only the
+          affected robot in each.
+        </p>
+        <p>
+          Along the winning branch, A waits. That creates a new problem. At tick 1, B wants to
+          leave the center just as A enters it from the opposite direction. A head-on swap is
+          forbidden. B can step into the pocket and return after A clears the center.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Positions from the winning CBS branch, in zero-based (column, row) coordinates
+            </caption>
+            <thead>
+              <tr>
+                <th>Tick</th>
+                <th>A</th>
+                <th>B</th>
+              </tr>
+            </thead>
+            <tbody id="positions"></tbody>
+          </table>
+        </div>
+        <p>
+          Each tick costs the same whether a robot waits or moves. A robot may visit its
+          destination and leave again. Arrival means the first tick of
+          <em>permanent</em> parking. The
+          <a href="index.html#chokepoint">blocked goal</a> example shows why that distinction
+          matters.
+        </p>
+
+        <h2>What can the solver prove?</h2>
+        <p>
+          A high-level node is a set of restrictions. A* finds the earliest legal final arrival
+          for each individual robot under its own restrictions. Adding restrictions can only
+          maintain or increase those times. Their maximum and sum therefore give a lower bound
+          for every collision-free descendant.
+        </p>
+        <p>
+          The queue compares the maximum first, then the sum. The first collision-free node
+          removed from the queue is optimal for that ordered pair within the horizon. Two
+          optimal schedules can still have different routes and wait counts. The priority
+          heuristic uses waits to break a tie among the plans it found.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Same pocket, different reasons for stopping
+            </caption>
+            <thead>
+              <tr>
+                <th>Ticks allowed</th>
+                <th>Node budget</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="limits"></tbody>
+          </table>
+        </div>
+        <p>
+          Exhausting the frontier proves there is no schedule by the deadline. Hitting a node
+          limit leaves an open question. The latter run still returns the best remaining lower
+          bound. Priority failure alone never proves infeasibility.
+        </p>
+
+        <h2>Does the extra search pay off?</h2>
+        <p>
+          Click a scene to inspect its actual schedules. Each pair below gives the last arrival
+          and the sum of all arrival ticks. The final two columns count individual A* queue
+          pops across all routes, including failed attempts. These counts omit time spent
+          finding conflicts and managing the high-level queue.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Five hand-built scenes use 64 ticks. Generated case 56 uses 10.
+            </caption>
+            <thead>
+              <tr>
+                <th>Scene</th>
+                <th>Priority</th>
+                <th>CBS</th>
+                <th>Priority pops</th>
+                <th>CBS pops</th>
+              </tr>
+            </thead>
+            <tbody id="scenes"></tbody>
+          </table>
+        </div>
+        <p>
+          In the passing loop the extra work buys four ticks. In the freight depot both finish
+          together, but the CBS sum is lower. The depot also needs fewer A* queue pops with CBS
+          because priority planning tests all six orders.
+        </p>
+
+        <h2>A larger sample</h2>
+        <p id="method"></p>
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Outcome on each generated map
+            </caption>
+            <tbody id="outcomes"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption id="matched"></caption>
+            <thead>
+              <tr>
+                <th>Planner</th>
+                <th>Median</th>
+                <th>90th percentile</th>
+                <th>Maximum</th>
+              </tr>
+            </thead>
+            <tbody id="distribution"></tbody>
+          </table>
+        </div>
+        <p>
+          Most paired runs agree on both costs. The median favors CBS here, but the maximum
+          goes the other way. This sample includes small rooms with short routes. The answers
+          depend on map density, the horizon and the chosen tie-breaking order.
+        </p>
+        <p>
+          <a href="index.html#junction">Case 56</a> shows what paired comparisons leave out.
+          Priority planning finishes in eight ticks. CBS hits the 150-node budget. With a
+          larger allowance it needs 1,428 high-level nodes and 69,163 A* pops to certify the
+          same costs. That second run is separate from the sample.
+        </p>
+        <p>
+          On case 20, neither planner produces a schedule under the benchmark settings. An
+          independent joint-state search finds one with final arrival 9 and sum 24. A resource
+          limit can hide a perfectly feasible route.
+        </p>
+
+        <h2>Repeat the experiment</h2>
+        <p>
+          Build at the repository root. The generator is deterministic and the benchmark writes
+          one row per map. Increase the final argument on case 56 to see when the solver can
+          certify the result.
+        </p>
+        <pre class="code">
+make dispatch
+python3 bench/sweep.py --csv &gt; results.csv
+python3 bench/sweep.py --map 56 &gt; map.txt
+./dispatch 10 --priorities &lt; map.txt
+./dispatch 10 --cbs 150 &lt; map.txt
+./dispatch 10 --cbs 5000 &lt; map.txt
+python3 fleet/check_cbs.py -v</pre
+        >
+        <p>
+          The independent oracle enumerates joint positions, legal simultaneous actions and a
+          parking flag for each robot. It charges one unit per active robot per tick. The first
+          layer where all robots can park minimizes the last arrival. Keeping the cheapest
+          history for each state minimizes the sum among those solutions.
+        </p>
+        <p><a href="index.html#passing">Back to the replay</a></p>
+      </article>
+    </main>
+  </body>
+</html>

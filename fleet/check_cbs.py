@@ -3,6 +3,7 @@
 import json
 import random
 import subprocess
+import sys
 import unittest
 from itertools import combinations, pairwise, permutations, product
 from pathlib import Path
@@ -167,6 +168,24 @@ class ConflictTests(unittest.TestCase):
             values = list("abcABC.#")
             rng.shuffle(values)
             self.compare(["".join(values[:4]), "".join(values[4:])], rng.randint(3, 5))
+
+    def test_budget_examples(self):
+        for index, expected in [(20, (9, 24)), (56, (8, 22))]:
+            data = subprocess.check_output(
+                [sys.executable, ROOT / "bench" / "sweep.py", "--map", str(index)],
+                text=True,
+            )
+            rows = data.splitlines()
+            self.assertEqual(joint(rows, 10), expected)
+            self.assertEqual(run(rows, 10, "--cbs", 150)["status"], "node_limit")
+            if index == 56:
+                result = run(rows, 10, "--cbs", 5000)
+                inspect(self, rows, result)
+                self.assertEqual((result["makespan"], result["sum"]), expected)
+                self.assertEqual(
+                    (result["work"]["expanded"], result["work"]["queue_pops"]),
+                    (1428, 69163),
+                )
 
     def test_pocket(self):
         for name in ["pocket", "passing", "chokepoint", "crossroads"]:

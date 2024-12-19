@@ -219,6 +219,60 @@ const plans = {
       ]
     }
   },
+  "junction": {
+    "rows": [
+      ".#....",
+      "..#...",
+      "......",
+      "#.#..."
+    ],
+    "solver": "priority",
+    "horizon": 10,
+    "status": "scheduled",
+    "work": {
+      "searches": 15,
+      "queue_pops": 349,
+      "orders": 6,
+      "expanded": 0
+    },
+    "order": "cab",
+    "makespan": 8,
+    "sum": 22,
+    "waits": 3,
+    "paths": {
+      "a": [
+        11,
+        10,
+        9,
+        15,
+        15,
+        16,
+        15,
+        14,
+        13
+      ],
+      "b": [
+        2,
+        2,
+        3,
+        9,
+        9,
+        10,
+        16,
+        15,
+        14
+      ],
+      "c": [
+        0,
+        6,
+        7,
+        13,
+        14,
+        15,
+        9
+      ]
+    }
+  },
   "passing": {
     "rows": [
       "##.##",
@@ -584,6 +638,161 @@ const exact = {
         46,
         47,
         48
+      ]
+    }
+  },
+  "junction": {
+    "rows": [
+      ".#....",
+      "..#...",
+      "......",
+      "#.#..."
+    ],
+    "solver": "cbs",
+    "horizon": 10,
+    "status": "optimal",
+    "work": {
+      "searches": 2857,
+      "queue_pops": 69163,
+      "orders": 0,
+      "expanded": 1428
+    },
+    "node_limit": 5000,
+    "first_conflict": [
+      {
+        "robot": "a",
+        "tick": 2,
+        "from": 9,
+        "to": 9
+      },
+      {
+        "robot": "b",
+        "tick": 2,
+        "from": 9,
+        "to": 9
+      }
+    ],
+    "constraints": [
+      {
+        "robot": "a",
+        "tick": 2,
+        "from": 9,
+        "to": 9
+      },
+      {
+        "robot": "b",
+        "tick": 3,
+        "from": 15,
+        "to": 15
+      },
+      {
+        "robot": "a",
+        "tick": 4,
+        "from": 14,
+        "to": 14
+      },
+      {
+        "robot": "a",
+        "tick": 4,
+        "from": 15,
+        "to": 15
+      },
+      {
+        "robot": "a",
+        "tick": 3,
+        "from": 15,
+        "to": 9
+      },
+      {
+        "robot": "b",
+        "tick": 3,
+        "from": 9,
+        "to": 9
+      },
+      {
+        "robot": "b",
+        "tick": 4,
+        "from": 9,
+        "to": 9
+      },
+      {
+        "robot": "a",
+        "tick": 2,
+        "from": 10,
+        "to": 9
+      },
+      {
+        "robot": "a",
+        "tick": 4,
+        "from": 16,
+        "to": 16
+      },
+      {
+        "robot": "a",
+        "tick": 5,
+        "from": 15,
+        "to": 15
+      },
+      {
+        "robot": "b",
+        "tick": 3,
+        "from": 10,
+        "to": 10
+      },
+      {
+        "robot": "b",
+        "tick": 5,
+        "from": 9,
+        "to": 9
+      },
+      {
+        "robot": "a",
+        "tick": 5,
+        "from": 9,
+        "to": 15
+      },
+      {
+        "robot": "b",
+        "tick": 6,
+        "from": 15,
+        "to": 15
+      }
+    ],
+    "order": "abc",
+    "makespan": 8,
+    "sum": 22,
+    "waits": 3,
+    "paths": {
+      "a": [
+        11,
+        10,
+        16,
+        15,
+        21,
+        21,
+        15,
+        14,
+        13
+      ],
+      "b": [
+        2,
+        2,
+        3,
+        4,
+        10,
+        16,
+        16,
+        15,
+        14
+      ],
+      "c": [
+        0,
+        6,
+        7,
+        13,
+        14,
+        15,
+        9
       ]
     }
   },

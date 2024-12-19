@@ -25,3 +25,13 @@ check-replay: dispatch
 	node --check docs/replay.js
 
 test: check-replay
+
+.PHONY: benchmark check-benchmark
+benchmark: dispatch
+	python3 bench/sweep.py --write
+check-benchmark: dispatch
+	python3 bench/sweep.py --check
+	python3 bench/sweep.py --map 56 | cmp scenarios/junction.txt -
+	node --check docs/notes.js
+
+test: check-benchmark

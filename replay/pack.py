@@ -27,10 +27,11 @@ def main():
     directory = ROOT / "scenarios"
     plans, exact = {}, {}
     for file in sorted(directory.glob("*.txt")):
+        horizon = 10 if file.stem == "junction" else 64
         plans[file.stem] = solve(
-            file, 64, "--priorities", allowed=("scheduled", "priority_exhausted")
+            file, horizon, "--priorities", allowed=("scheduled", "priority_exhausted")
         )
-        exact[file.stem] = solve(file, 64, "--cbs", allowed=("optimal",))
+        exact[file.stem] = solve(file, horizon, "--cbs", allowed=("optimal",))
     limits = {
         "time": solve(
             directory / "pocket.txt", 4, "--cbs", allowed=("horizon_exhausted",)

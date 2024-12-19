@@ -1,55 +1,94 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Trailbot · Dispatch replay</title>
-  <link href="replay.css" rel="stylesheet">
-  <script defer src="plans.js"></script>
-  <script defer src="replay.js"></script>
-</head>
-<body>
-  <main>
-    <header>
-      <h1>Dispatch replay</h1>
-      <label>Scenario
-        <select id="scene">
-          <option value="depot">Freight depot</option>
-          <option value="crossroads">Single crossing</option>
-          <option value="chokepoint">Blocked goal</option>
-        </select>
-      </label>
-    </header>
-    <div class="workspace">
-      <section>
-        <div class="paper">
-          <canvas id="board" aria-label="Overhead view of paths. Circles are robots and crosses are goal cells."></canvas>
-        </div>
-        <div class="controls">
-          <button type="button" id="toggle">Play</button>
-          <button type="button" id="back" aria-label="Previous tick">−1</button>
-          <button type="button" id="next" aria-label="Next tick">+1</button>
-          <input type="range" id="seek" value="0" min="0" step="1" aria-label="Simulation tick">
-          <output id="tick" for="seek"></output>
-        </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trailbot · Dispatch replay</title>
+    <link href="replay.css" rel="stylesheet" />
+    <script defer src="plans.js"></script>
+    <script defer src="replay.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>Trailbot &nbsp;/&nbsp; Dispatch replay</span>
+        <nav>
+          <a href="notes.html">How the search works</a> &nbsp;
+          <a href="https://github.com/VHursevich/trailbot">Source</a>
+        </nav>
+      </header>
+      <section class="intro">
+        <h1 id="title"></h1>
+        <label
+          >Scenario
+          <select id="scene">
+            <option value="passing">Passing loop</option>
+            <option value="pocket">Closed bypass</option>
+            <option value="depot">Freight depot</option>
+            <option value="junction">Benchmark case 56</option>
+            <option value="crossroads">Single crossing</option>
+            <option value="chokepoint">Blocked goal</option>
+          </select>
+        </label>
       </section>
-      <aside>
-        <h2>Reservations</h2>
-        <div id="roster"></div>
-        <dl>
-          <div><dt>Priority</dt><dd id="order"></dd></div>
-          <div><dt>Total arrival time</dt><dd id="sum"></dd></div>
-          <div><dt>Waits</dt><dd id="waits"></dd></div>
-        </dl>
-        <label><input id="overlay" type="checkbox" checked> Show routes</label>
-        <p>Dashes mark planned moves. A cross marks a parking cell. A gap in a robot’s time strip means it waits.</p>
-        <label for="upload">Load a dispatch JSON file</label>
-        <input id="upload" type="file" accept=".json,application/json">
-        <p id="error" role="alert"></p>
-      </aside>
-    </div>
-    <p id="caption"></p>
-  </main>
-</body>
+      <p id="caption"></p>
+      <div class="controls">
+        <button type="button" id="toggle">Play</button>
+        <button type="button" id="back" aria-label="Previous tick">−1</button>
+        <button type="button" id="next" aria-label="Next tick">+1</button>
+        <input
+          type="range"
+          id="seek"
+          value="0"
+          min="0"
+          step="1"
+          aria-label="Simulation tick"
+        />
+        <output id="tick" for="seek"></output>
+        <label><input id="overlay" type="checkbox" checked /> Routes</label>
+        <select aria-label="Visible solvers" id="focus">
+          <option value="both">Compare</option>
+          <option value="priority">Priority only</option>
+          <option value="cbs">CBS only</option>
+        </select>
+      </div>
+      <section id="workspace"></section>
+      <template id="panel">
+        <section>
+          <div class="heading">
+            <h2></h2>
+            <strong></strong>
+          </div>
+          <div class="paper"><canvas></canvas></div>
+          <div class="roster"></div>
+          <dl></dl>
+        </section>
+      </template>
+      <section id="inspect">
+        <h2>Inside the search</h2>
+        <p id="root"></p>
+        <div id="rules"></div>
+        <p class="hint">
+          Select a restriction to jump to its tick. Orange marks a forbidden cell or move. The
+          final CBS routes already respect these restrictions.
+        </p>
+      </section>
+      <footer>
+        <p>
+          Circles are robots and crosses are parking spots. Dashes mark planned moves and a gap
+          in a timeline means the robot waits. Both plans share a clock. A robot stays parked
+          after arrival.
+        </p>
+        <div>
+          <label for="upload">Open a dispatch JSON file locally</label>
+          <input id="upload" type="file" accept=".json,application/json" />
+          <p id="error" role="alert"></p>
+        </div>
+      </footer>
+    </main>
+  </body>
 </html>
